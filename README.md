@@ -167,7 +167,6 @@ python -m autonomous_racing --headless --agent reflex model --circuit circuits/C
 
 O comando gera seis registros, três por agente. A semente define a ordem dos desvios de orientação inicial. Em cada par, os dois agentes largam com o mesmo desvio. Enquanto ambos retornarem `STOP`, os seis episódios terminarão por limite de passos.
 
-Para concluir o [protocolo da atividade](TRABALHO.md#protocolo), repita o comando para C1, C2, C3 e C4, alterando o arquivo JSON e o nome do CSV. Ao todo, são **15 pares e 30 episódios**. Cada execução sobrescreve o CSV de destino.
 
 ### Como interpretar os resultados
 
