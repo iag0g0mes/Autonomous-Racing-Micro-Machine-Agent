@@ -6,7 +6,7 @@
 
 **Autonomous Racing** é um simulador de corrida em Python e Pygame para estudar agentes reativos em Inteligência Artificial. O desafio é completar uma volta seguindo a linha da pista e desviando de caixas. A cada decisão, o carro recebe apenas cinco leituras de linha e três distâncias até obstáculos.
 
-Quando os cinco sensores de linha marcam zero, o carro pode ter saído da trajetória ou chegado a uma falha na pintura. Como decidir para onde virar? O [primeiro trabalho de Inteligência Artificial](TRABALHO.md) propõe comparar um agente que usa apenas a leitura atual com outro que guarda informações das decisões anteriores.
+Quando os cinco sensores de linha marcam zero, o carro pode ter saído da trajetória ou chegado a uma falha na pintura. Como decidir para onde virar? 
 
 ## Requisitos
 
