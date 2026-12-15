@@ -1,10 +1,21 @@
 # Autonomous Racing - Micro Machine Version
 
-Primeiro trabalho de Inteligência Artificial. Leia o [enunciado e a rubrica](TRABALHO.md). Seu objetivo é controlar um carro usando somente as leituras locais.
+<p align="center">
+  <img src="autonomous_racing/assets/banner.png" alt="Autonomous Racing — Gol azul, Opala amarelo e Fusca vermelho em uma pista sobre a escrivaninha" width="1000">
+</p>
 
-## Instalação
+**Autonomous Racing** é um simulador de corrida em Python e Pygame para estudar agentes reativos em Inteligência Artificial. O desafio é completar uma volta seguindo a linha da pista e desviando de caixas. A cada decisão, o carro recebe apenas cinco leituras de linha e três distâncias até obstáculos.
 
-Extraia o ZIP e abra um terminal na pasta que contém este README. Use Python 3.10 ou superior com suporte a ambientes virtuais. Em Linux ou macOS:
+Quando os cinco sensores de linha marcam zero, o carro pode ter saído da trajetória ou chegado a uma falha na pintura. Como decidir para onde virar? O [primeiro trabalho de Inteligência Artificial](TRABALHO.md) propõe comparar um agente que usa apenas a leitura atual com outro que guarda informações das decisões anteriores.
+
+## Requisitos
+
+- Python 3.10 ou superior
+- Pygame 2.6.1 para a interface gráfica e a suíte completa de testes
+
+Na raiz do projeto, crie um ambiente virtual e instale as dependências.
+
+**Linux e macOS**
 
 ```bash
 python3 -m venv .venv
@@ -12,40 +23,121 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-No PowerShell, crie o ambiente com `py -3 -m venv .venv` e ative com `.venv\Scripts\Activate.ps1`. Execute a mesma instalação com pip. Pygame 2.6.1 é necessário para a janela e a suíte completa. A execução headless usa apenas a biblioteca padrão.
+**Windows (PowerShell)**
 
-## Primeira volta
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
 
-Execute um comando de cada vez, sempre na raiz da distribuição.
+Para executar corridas sem janela, basta a biblioteca padrão do Python.
+
+## Como executar
+
+### Jogo com menu em Pygame
 
 ```bash
 python -m autonomous_racing --menu
-python -m autonomous_racing --agent manual --circuit circuits/C1.json
-python -m autonomous_racing --agent simple --circuit circuits/C2.json
-python -m autonomous_racing --agent reflex --circuit circuits/C3.json
-python -m autonomous_racing --agent model --circuit circuits/C4.json
 ```
 
-Enter inicia. Use as setas esquerda e direita para virar e segure Espaço para parar no modo manual. P pausa, S alterna a visualização dos sensores, R reinicia e Esc encerra a corrida. M volta ao menu em sessões abertas com `--menu`. No seletor do agente simples, Tab muda o foco entre os controles. Escolha a política antes da largada.
+Para a primeira volta, escolha o agente `simple` e o circuito `C1`. Pressione **Enter** para largar e **S** para ver os sensores em ação.
 
-| Identificador | Arquivo em autonomous_racing/agents/ | Papel |
-|---|---|---|
-| simple | simple.py | Baseline da V1. Segue a linha, ignora obstáculos e não guarda histórico. |
-| reflex | reactive.py | Sua classe ReactiveAgent |
-| model | model_based.py | Sua classe ModelBasedAgent |
+### Corrida manual
 
-**Os dois exercícios começam parados.** O retorno provisório `Action.STOP` permite testar a integração. Substitua os TODOs. As classes já estão registradas e devem ser instanciáveis sem argumentos.
+```bash
+python -m autonomous_racing --agent manual --circuit circuits/C1.json
+```
 
-## Organização e contrato
+### Corrida com um agente
 
-Em `autonomous_racing/`, consulte `contracts.py` para os tipos, `environment.py` para o passo da simulação, `circuit.py` e `geometry.py` para a pista, `sensors.py` para as leituras, `evaluation.py` para as métricas e `__main__.py` para a execução. A interface está em `render.py` e `ui/`. As imagens ficam em `assets/`. Os circuitos estão em `circuits/` e os testes em `tests/`.
+```bash
+python -m autonomous_racing --agent simple --circuit circuits/C2.json
+```
 
-O simulador chama `reset(self) -> None` no início de cada episódio e `act(self, observation: Observation) -> Action` uma vez por passo. A observação imutável contém somente dois campos.
+### Corrida no terminal
 
-* `line` é uma tupla de cinco inteiros, da esquerda para a direita do veículo. Os pontos ficam 9 unidades à frente do centro, separados por 4 unidades. Cada 1 indica tinta. Cinco zeros não distinguem uma lacuna de um afastamento da linha.
-* `distances` contém três distâncias em unidades de pista. Os raios partem do centro a −45°, 0° e +45°. Cada um informa a primeira interseção com uma caixa até 90 unidades, inclusive. `None` significa ausência de retorno. Zero é uma distância válida.
+```bash
+python -m autonomous_racing --headless --agent simple --circuit circuits/C1.json
+```
 
-Exemplo de teste em Python:
+Com os parâmetros padrão, a primeira linha do resultado mostra a volta completa em C1.
+
+```text
+C1 simple lap_complete steps=1693 time=28.217s progress=100.00%
+```
+
+## Controles
+
+| Tecla | Função |
+| --- | --- |
+| Enter | Iniciar a corrida |
+| ← e → | Virar à esquerda ou à direita no modo manual |
+| Espaço | Manter o carro parado enquanto a tecla estiver pressionada no modo manual |
+| P | Pausar ou retomar |
+| S | Mostrar ou ocultar os sensores |
+| R | Reiniciar a corrida |
+| M | Voltar ao menu em sessões iniciadas com `--menu` |
+| Esc | Encerrar a corrida |
+| Tab | Alternar o foco entre os controles do seletor do agente simples antes da largada |
+
+## Estrutura do projeto
+
+```text
+autonomous_racing/
+├── __main__.py       # Comandos de execução
+├── agents/           # Agentes simple, reflex e model
+├── assets/           # Imagens do simulador e capa do projeto
+├── circuit.py        # Leitura dos circuitos
+├── contracts.py      # Tipos Observation e Action
+├── environment.py    # Simulação de cada passo
+├── evaluation.py     # Métricas e exportação em CSV
+├── geometry.py       # Operações geométricas
+├── render.py         # Desenho da corrida
+├── sensors.py        # Leituras de linha e distância
+└── ui/               # Interface gráfica
+circuits/             # Pistas em JSON
+tests/                # Testes automatizados
+TRABALHO.md           # Enunciado, protocolo e critérios de avaliação
+```
+
+## Circuitos e regras da corrida
+
+| Circuito | Desafio |
+| --- | --- |
+| C1 e C2 | Seguir uma linha contínua nas retas e curvas |
+| C3 e C3-mirror | Atravessar lacunas na pintura e recuperar a linha na pista original e na espelhada |
+| C4 | Desviar de caixas e voltar à trajetória |
+
+Para validar a volta, o carro precisa passar pelos três portões em ordem e cruzar a chegada no sentido correto. Tocar uma caixa, sair da região navegável ou atingir o limite de passos encerra a tentativa. Perder a linha permite continuar a corrida.
+
+## API do ambiente
+
+O simulador chama `reset()` no início de cada episódio e `act(observation)` a cada passo. A classe [Observation](autonomous_racing/contracts.py) é imutável e contém dois campos.
+
+- **`line`** reúne cinco leituras da esquerda para a direita. Os sensores ficam 9 unidades à frente do centro do carro, separados por 4 unidades. Cada sensor retorna `1` sobre a pintura e `0` fora dela.
+- **`distances`** informa a distância até a primeira caixa em três direções, à esquerda (−45°), à frente (0°) e à direita (+45°). Os raios partem do centro do carro e alcançam 90 unidades. `None` indica ausência de retorno e `0` é uma distância válida.
+
+Cada passo dura 1/60 de segundo. O método `act` deve retornar uma das quatro ações.
+
+| Ação | Efeito |
+| --- | --- |
+| `Action.STRAIGHT` | Avança 1 unidade |
+| `Action.LEFT` | Gira 3° à esquerda e avança 1 unidade |
+| `Action.RIGHT` | Gira 3° à direita e avança 1 unidade |
+| `Action.STOP` | Mantém a posição e a orientação por um passo |
+
+## Como implementar os agentes
+
+| Agente | Arquivo | Estratégia |
+| --- | --- | --- |
+| `simple` | [simple.py](autonomous_racing/agents/simple.py) | Segue a linha e ignora caixas. Serve de referência para a atividade. |
+| `reflex` | [reactive.py](autonomous_racing/agents/reactive.py) | Escolhe uma ação por regras determinísticas usando apenas a observação atual. |
+| `model` | [model_based.py](autonomous_racing/agents/model_based.py) | Atualiza uma estimativa do ambiente usando o estado anterior, a última ação e a nova observação. |
+
+**Os agentes `reflex` e `model` começam parados.** As classes já estão registradas no simulador. Substitua o retorno provisório `Action.STOP` em cada uma e inicialize a memória de `ModelBasedAgent` em `reset()`.
+
+Para testar uma decisão isolada, simule uma leitura com a linha no centro e uma caixa 32 unidades à frente.
 
 ```python
 from autonomous_racing.agents.reactive import ReactiveAgent
@@ -57,26 +149,43 @@ obs = Observation((0, 0, 1, 0, 0), (None, 32.0, None))
 assert isinstance(agent.act(obs), Action)
 ```
 
-Cada passo dura 1/60 s. `Action.STRAIGHT` avança 1 unidade. `Action.LEFT` e `Action.RIGHT` giram 3° para o lado indicado antes de avançar 1 unidade. `Action.STOP` mantém a pose e consome um passo.
+Esse teste verifica o tipo da ação. Acrescente sequências de observações aos seus testes para avaliar como cada agente reage a leituras repetidas, históricos diferentes e reinícios. Consulte as [restrições de implementação](TRABALHO.md#implementação) antes de alterar os agentes.
 
-## Testes e avaliação sem janela
+## Testes e avaliação
+
+Execute a suíte de testes na raiz do projeto.
 
 ```bash
 python -m unittest discover -s tests -v
-python -m autonomous_racing --headless --agent simple --circuit circuits/C1.json
-python -m autonomous_racing --headless --agent reflex model --circuit circuits/C3-mirror.json --seed 42 --episodes 3 --heading-offsets 0 3 -3 --max-steps 6000 --csv pares.csv
 ```
 
-A CLI aceita um agente ou dois distintos. Mais de um agente ou episódio ativa o modo sem janela. O modo manual exige uma única corrida gráfica. O comando de comparação grava seis linhas de dados. Cada par recebe a mesma orientação inicial. A semente embaralha a ordem dos desvios em graus. Ao esgotar os desvios, a lista é reutilizada. Repetições determinísticas da mesma condição contam uma vez no resumo por agente. Use nomes diferentes para os CSVs, pois uma nova execução sobrescreve o destino.
+### Comparação pareada
 
-## Como interpretar o CSV
+```bash
+python -m autonomous_racing --headless --agent reflex model --circuit circuits/C3-mirror.json --seed 42 --episodes 3 --heading-offsets 0 3 -3 --max-steps 6000 --csv C3-mirror.csv
+```
 
-Cada linha representa um episódio. `agent`, `scenario` e `seed` identificam o agente, a condição e a semente. A condição inclui a pista, a assinatura do JSON, o desvio inicial e o limite de passos. Compare os agentes pelo mesmo `scenario`.
+O comando gera seis registros, três por agente. A semente define a ordem dos desvios de orientação inicial. Em cada par, os dois agentes largam com o mesmo desvio. Enquanto ambos retornarem `STOP`, os seis episódios terminarão por limite de passos.
 
-* `success` vale 1 na volta válida. Passe pelos três portões em ordem e cruze a chegada no sentido correto. `progress` é a porcentagem nominal até o último portão validado, com 100% na chegada. `steps` e `sim_time` contam passos e segundos simulados.
-* `termination_reason` registra `lap_complete`, `collision`, `off_track`, `step_limit` ou `interrupted`. Tocar uma caixa ou sair da região navegável com o disco encerra a tentativa. `collisions` e `off_track` são indicadores por episódio. A perda da linha por si só não encerra a corrida.
-* `line_losses` conta perdas iniciadas na primeira leitura sem tinta após um passo. Duas leituras consecutivas com tinta confirmam uma recuperação em `line_recoveries`. Um sinal isolado não fecha a perda. `mean_recovery_time` mede, em segundos, da perda à confirmação e fica vazio quando não houve recuperação.
+Para concluir o [protocolo da atividade](TRABALHO.md#protocolo), repita o comando para C1, C2, C3 e C4, alterando o arquivo JSON e o nome do CSV. Ao todo, são **15 pares e 30 episódios**. Cada execução sobrescreve o CSV de destino.
 
-No resumo, use os episódios avaliados, excluindo interrupções, como denominador das taxas de conclusão, colisão e saída. O progresso médio inclui falhas. O tempo médio de volta só inclui sucessos. A taxa de recuperação divide a soma das recuperações pela soma das perdas, inclusive as abertas. A média de recuperação pondera cada episódio pelo número de recuperações. Sem denominador, o resumo mostra `NA`.
+### Como interpretar os resultados
 
-O código está sob a [Apache 2.0](LICENSE). Imagens e marcas têm condições próprias. Não presuma autorização para redistribuí-las.
+Compare as linhas com o mesmo `scenario`. Esse campo identifica o circuito, a assinatura do JSON, o desvio inicial e o limite de passos.
+
+| Campos do CSV | Interpretação |
+| --- | --- |
+| `success`, `progress` | Uma volta válida recebe `1` e 100% de progresso. Em tentativas incompletas, o progresso corresponde ao último portão validado. |
+| `steps`, `sim_time` | Passos executados e tempo simulado em segundos. |
+| `termination_reason` | Motivo do fim da corrida, registrado como `lap_complete`, `collision`, `off_track`, `step_limit` ou `interrupted`. |
+| `collisions`, `off_track` | Indicam se houve colisão ou saída de pista no episódio. |
+| `line_losses`, `line_recoveries` | Uma leitura sem tinta inicia uma perda. Duas leituras consecutivas com tinta confirmam a recuperação. |
+| `mean_recovery_time` | Tempo médio em segundos até confirmar a recuperação. Fica vazio quando não há recuperações. |
+
+O resumo exclui interrupções e conta uma única vez as repetições determinísticas da mesma condição por agente. O progresso médio inclui falhas. O tempo médio de volta considera apenas sucessos.
+
+A taxa de recuperação divide o total de recuperações pelo total de perdas, inclusive as que ficaram em aberto. O tempo médio de recuperação é ponderado pelo número de recuperações de cada episódio. Quando o denominador é zero, o resumo exibe `NA`.
+
+## Licença
+
+O código é distribuído sob a [licença Apache 2.0](LICENSE). Imagens e marcas têm condições próprias de uso e redistribuição.
