@@ -5,7 +5,7 @@ import pygame as pg
 
 from ..circuit import RADIUS
 from .. import sensors
-from . import components, theme
+from . import components, environments, theme
 
 SCALE = 1.5
 SPRITE_SCALE = 3
@@ -51,30 +51,13 @@ def _road(surface, track, extra, color, scale):
         pg.draw.circle(surface, color, xy(a, scale), round(radius*scale))
 
 
-def _decorate(surface, track, assets, scale):
-    # Fixed visual placement without consuming the experiment's random stream.
-    positions = {
-        "bush": [(22, 22), (48, 29), (996, 26), (977, 47), (23, 634),
-                 (53, 641), (995, 634), (174, 248), (849, 416)],
-        "tires": [(34, 55), (967, 625), (940, 639), (850, 240), (169, 426)],
-        "flowers": [(75, 18), (949, 19), (994, 597), (21, 591),
-                    (172, 280), (851, 387), (134, 144), (887, 519)],
-    }
-    for name, centers in positions.items():
-        try:
-            image = assets.image(f"race/{name}.png", (32, 32), pixel_art=True)
-        except (OSError, pg.error):
-            continue
-        for center in centers:
-            if track.distance(complex(*center)/scale) > track.width + 7 + 23/scale:
-                surface.blit(image, image.get_rect(center=center))
-
-
 def track_surface(track, assets):
     scale = fit_scale(track)
     base = pg.Surface(FIELD)
-    _tile(base, assets, "grass", theme.GRASS)
-    _decorate(base, track, assets, scale)
+    texture, color = environments.surface_for(track.name)
+    path = "grass" if texture == "grass" else f"environments/{texture}"
+    _tile(base, assets, path, color)
+    environments.decorate(base, assets, track.name)
     _road(base, track, 6, theme.NAVY, scale)
     _road(base, track, 4, "#DBE4DD", scale)
     # Cut the texture with a drawing-only stencil, independent of sensor queries.

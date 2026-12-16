@@ -16,7 +16,7 @@ from autonomous_racing.geometry import Box
 from autonomous_racing.render import RaceScreen, View, SIZE
 from autonomous_racing.ui.assets import Assets
 from autonomous_racing import sensors
-from autonomous_racing.ui import theme
+from autonomous_racing.ui import environments, race, theme
 from autonomous_racing.ui.race import box_rect, draw_vehicle, xy
 from autonomous_racing.ui.screens import ScreenManager
 
@@ -29,6 +29,26 @@ class RaceRenderTests(unittest.TestCase):
         self.screen = pg.display.set_mode(SIZE)
         self.track = Circuit.load("circuits/C4.json")
         self.episode = Episode(Environment(self.track), SimpleAgent())
+
+    def test_scenery_clearance_and_repeatability(self):
+        assets = Assets()
+        for name in race.CARS:
+            with self.subTest(circuit=name):
+                track = Circuit.load(f"circuits/{name}.json")
+                self.assertIn(name, environments.SURFACES)
+                protected = pg.Surface(race.FIELD, pg.SRCALPHA)
+                race._road(protected, track, 7, "white", race.fit_scale(track))
+                protected.fill("white", race.PANEL)
+                scenery = pg.Surface(race.FIELD, pg.SRCALPHA)
+                environments.decorate(scenery, assets, name)
+                pixels = pg.mask.from_surface(scenery, 0)
+                self.assertGreater(pixels.count(), 0)
+                self.assertIsNone(pixels.overlap(pg.mask.from_surface(protected), (0, 0)))
+                first = race.track_surface(track, assets)
+                self.assertEqual(first.get_size(), race.FIELD)
+                second = race.track_surface(track, assets)
+                self.assertEqual(pg.image.tobytes(first, "RGB"), pg.image.tobytes(second, "RGB"))
+        self.assertFalse(assets.issues)
 
     def test_ray_pixels_match_observation(self):
         # Draw on a separate canvas, independently of the HUD.

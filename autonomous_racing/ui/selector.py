@@ -6,7 +6,7 @@ from pathlib import Path
 import pygame as pg
 
 from ..circuit import Circuit
-from . import components, theme
+from . import components, environments, theme
 from .theme import GOLD, NAVY, WHITE
 
 
@@ -33,7 +33,7 @@ class Selection:
 def preview(track: Circuit) -> pg.Surface:
     """Uniformly project nominal road, visible paint, gates and collision boxes."""
     image = pg.Surface((408*3, 264*3))
-    image.fill(theme.GRASS)
+    image.fill(environments.surface_for(track.name)[1])
     xs = [p.real for p in track.points]
     ys = [p.imag for p in track.points]
     center = complex(min(xs)+max(xs), min(ys)+max(ys))/2
